@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#180709"><title>Pagestride · PDF generation · Bloodstride Labs</title>
+<meta name="description" content="Create paginated A4 PDFs with wrapped text, section headings and page numbers."><base href="./">
+<link rel="icon" href="./mark.svg"><link rel="stylesheet" href="./lab.css">
+<script defer src="./github-stars.js"></script><script defer src="./volume.js"></script>
+<script type="module" src="./demo.mjs"></script>
+<link rel="stylesheet" href="./family.css"><script defer src="./family.js"></script>
+</head><body class="library">
+<div class="family" role="navigation" aria-label="Bloodstride projects">
+<a href="https://bloodstride-labs.vercel.app/"><svg aria-hidden="true" viewBox="0 0 20 26"><path fill="#ff4d37" d="M10 0C8 6 1 11 1 17a9 9 0 0018 0C19 11 12 6 10 0Z"/><path fill="#8a0c1c" d="M10 9v15c9-2 8-8 0-15Z"/></svg>Bloodstride Labs</a>
+<a href="https://bloodstride-labs.vercel.app/#measurements">Compare</a><a href="https://bloodstride-labs.vercel.app/contribute">Contribute</a>
+<select aria-label="Switch project"><option value="https://bloodstride-labs.vercel.app/#projects">All projects</option><option value="https://maskstride.vercel.app/" >Maskstride</option><option value="https://framegate.vercel.app/" >Framegate</option><option value="https://windowjoin.vercel.app/" >Windowjoin</option><option value="https://pulse-asgi.vercel.app/" >Pulse ASGI</option><option value="https://bloodstride-labs.vercel.app/runmask" >Runmask</option><option value="https://bloodstride-labs.vercel.app/peakstride" >Peakstride</option><option value="https://bloodstride-labs.vercel.app/bloodframe">Bloodframe</option><option value="https://bloodstride-labs.vercel.app/sheetstride">Sheetstride</option><option value="https://bloodstride-labs.vercel.app/docstride">Docstride</option><option value="https://bloodstride-labs.vercel.app/pagestride" selected>Pagestride</option><option value="https://bloodstride-labs.vercel.app/mathstride">Mathstride</option></select></div>
+<header><a href="#demo">Try it</a><a href="#guide">Format</a><a href="#install">Setup</a><a class="github-star" data-star-repo="Bloodstride-Labs/pagestride" href="https://github.com/Bloodstride-Labs/pagestride" aria-label="Star pagestride on GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 18l-6.2 3.1L7 14.2 2 9.3l6.9-1Z"/></svg>Star<small class="star-extra">on GitHub</small><span class="star-count" hidden></span></a></header>
+<main>
+<div class="hero3"><div><div class="eyeline">PDF generation · Blood + WebAssembly</div>
+<h1>Pagestride</h1><p>Create paginated A4 PDFs with wrapped text, section headings and page numbers.</p>
+<a class="primary" href="#demo">Try the example ↓</a><a href="https://github.com/Bloodstride-Labs/pagestride#readme">Read the API ↗</a></div>
+<figure><canvas id="volume" tabindex="0" width="675" height="600" role="img" aria-label="Abstract animated red light waves"></canvas><button id="rotate" type="button">Pause motion</button></figure></div>
+<div class="features"><article><span class="eyeline">01</span><h3>Wrap long lines</h3><p>Keep text inside the A4 margins.</p></article><article><span class="eyeline">02</span><h3>Highlight headings</h3><p>Use a larger bold face and a deep red accent.</p></article><article><span class="eyeline">03</span><h3>Number every page</h3><p>Each footer shows the page and document length.</p></article></div>
+<h2 id="demo">Create a file</h2>
+<section class="quick"><p>Use # followed by a space for a heading. Longer paragraphs wrap automatically. The demo runs locally in this browser.</p>
+<label for="input">Document source</label>
+<textarea spellcheck="false" id="input" rows="7"># Field report
+Station A recorded 24 readings.
+Station B recorded 16 readings.
+
+# Next steps
+Review (and archive) the observations.</textarea>
+<div class="actions"><button type="button" id="run" disabled>Download .pdf</button><button id="reset" type="button">Reset example</button></div>
+<p id="status" role="status">Loading module…</p><div id="preview" class="scroll"></div></section>
+<section class="quick" id="guide"><h2>Input format</h2><p>Printable ASCII with LF or CRLF. A4 pages use Courier and Courier Bold. Each page holds 46 rendered lines. Body lines wrap at 82 columns and headings at 58. A long word can split. The limit is 1,000 pages. Tabs and non-ASCII characters are rejected.</p>
+<p>Write-only export. The maximum input size is 1 MiB. Existing files cannot be opened here.</p></section>
+<section class="quick" id="install"><h2>Run locally</h2>
+<pre><code>git clone https://github.com/Bloodstride-Labs/pagestride.git
+cd pagestride
+node tests/check.mjs
+python -m http.server 8000 --bind 127.0.0.1 --directory web</code></pre>
+<p>Open localhost on port 8000. In the browser console, try</p>
+<pre><code>const {createPagestride} = await import('./pagestride.mjs')
+const lib = await createPagestride()
+const file = lib.write(&quot;# Field report\nStation A recorded 24 readings.\nStation B recorded 16 readings.\n\n# Next steps\nReview (and archive) the observations.&quot;)</code></pre></section>
+<footer><a href="https://github.com/Bloodstride-Labs/pagestride/discussions">Discussions ↗</a><a href="https://bloodstride-labs.vercel.app/contribute?project=pagestride">Start contributing →</a></footer>
+</main></body></html>
