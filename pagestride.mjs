@@ -9,7 +9,8 @@ export async function createPagestride(source = new URL('./pagestride.wasm', imp
   const e = (wasm.instance ?? wasm).exports
   e.__wasm_call_ctors?.()
 
-  function write(text) {
+  function write(text,bookmarks=false) {
+    const encode=bookmarks?e.ps_sections:e.ps_pdf
     if (typeof text !== 'string') throw TypeError('Expected a string')
     if (text.length === 0 || text.length > 1048576 || !text.isWellFormed()) throw RangeError('Expected 1–1,048,576 valid UTF-8 bytes')
     const bytes = new TextEncoder().encode(text)
@@ -18,12 +19,12 @@ export async function createPagestride(source = new URL('./pagestride.wasm', imp
     if (!ptr) throw RangeError('Insufficient memory')
     try {
       new Uint8Array(e.memory.buffer,ptr,bytes.length).set(bytes)
-      const length = e.ps_pdf(ptr,bytes.length,ptr,0)
+      const length = encode(ptr,bytes.length,ptr,0)
       if (length <= 0) throw RangeError('Use printable ASCII and line breaks. Tabs and non-ASCII text are unsupported.')
       const output = e.blood_alloc(length,16)
       if (!output) throw RangeError('Insufficient output memory')
       try {
-        if (e.ps_pdf(ptr,bytes.length,output,length) !== length) throw Error('Could not encode file')
+        if (encode(ptr,bytes.length,output,length) !== length) throw Error('Could not encode file')
         return new Uint8Array(e.memory.buffer,output,length).slice()
       } finally { e.blood_free(output,length) }
     } finally { e.blood_free(ptr,bytes.length) }
