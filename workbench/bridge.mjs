@@ -21,14 +21,44 @@ export function processData(api,input){
   })
   const title=Array.isArray(input)?'Record report':input.title??'Group report'
   if(typeof title!=='string'||!title.trim()||cell(title,0).length>58)throw Error('Choose a title of 1 to 58 characters')
-  const widths=header.map((key,i)=>data.reduce((w,r)=>Math.max(w,r[i].length),key.length))
+
+  const layout=Array.isArray(input)||input.layout===undefined?{}:input.layout
+  if(!record(layout)||Object.keys(layout).some(k=>!keys.includes(k)))throw Error('Unknown layout column')
+  const align=[]
+  const widths=header.map((key,i)=>{
+    const spec=Object.hasOwn(layout,key)?layout[key]:{}
+    if(!record(spec)||Object.keys(spec).some(k=>!['width','align'].includes(k)))
+      throw TypeError('Invalid layout for '+key)
+    const width=spec.width===undefined?data.reduce((w,r)=>Math.max(w,r[i].length),key.length):spec.width
+    const side=spec.align===undefined?'left':spec.align
+    if(!Number.isInteger(width)||width<key.length||!['left','right','center'].includes(side))
+      throw RangeError('Check width and alignment for '+key)
+    align.push(side)
+    return width
+  })
   if(widths.reduce((a,b)=>a+b,0)+3*(widths.length-1)>81)
-    throw RangeError('Table is too wide. Shorten the values or select fewer fields.')
-  const line=row=>' '+row.map((v,i)=>v.padEnd(widths[i])).join(' | ')
+    throw RangeError('Table is too wide. Set column widths or select fewer fields.')
+  function line(row){
+    return ' '+row.map((v,i)=>{
+      const gap=widths[i]-v.length
+      const left=align[i]==='right'?gap:align[i]==='center'?Math.floor(gap/2):0
+      return (' '.repeat(left)+v).padEnd(widths[i])
+    }).join(' | ')
+  }
+  const headers=['# '+title,line(header),'-'.repeat(line(header).length)]
   const lines=[]
-  for(let i=0;i<data.length;i++){
-    if(i%43===0)lines.push('# '+title,line(header),'-'.repeat(line(header).length))
-    lines.push(line(data[i]))
+  let remaining=0
+  for(const [index,row] of data.entries()){
+    const height=Math.max(1,...row.map((v,i)=>Math.ceil(v.length/widths[i])))
+    if(height>43)throw RangeError('Row '+(index+1)+' exceeds one page')
+    if(height>remaining){
+      while(remaining>0){lines.push(' ');remaining--}
+      lines.push(...headers)
+      remaining=43
+    }
+    for(let j=0;j<height;j++)lines.push(line(row.map((v,i)=>v.slice(j*widths[i],(j+1)*widths[i]))))
+    remaining-=height
+    if(lines.length>46000)throw RangeError('Report exceeds 1000 pages')
   }
   return api.write(lines.join('\n'))
 }
