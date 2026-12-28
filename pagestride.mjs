@@ -9,8 +9,10 @@ export async function createPagestride(source = new URL('./pagestride.wasm', imp
   const e = (wasm.instance ?? wasm).exports
   e.__wasm_call_ctors?.()
 
-  function write(text,bookmarks=false) {
-    const encode=bookmarks?e.ps_sections:e.ps_pdf
+  function write(text,bookmarks=false,paper='A4') {
+    if(!['A4','Letter'].includes(paper)||typeof bookmarks!=='boolean')throw TypeError('Expected A4 or Letter')
+    const mode=Number(bookmarks)+(paper==='Letter'?2:0)
+    const encode=(src,n,dst,len)=>e.ps_layout(src,n,mode,dst,len)
     if (typeof text !== 'string') throw TypeError('Expected a string')
     if (text.length === 0 || text.length > 1048576 || !text.isWellFormed()) throw RangeError('Expected 1–1,048,576 valid UTF-8 bytes')
     const bytes = new TextEncoder().encode(text)

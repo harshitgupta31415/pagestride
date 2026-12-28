@@ -1,4 +1,5 @@
 export function processData(api,input){
+  const paper=input?.paper??'A4',capacity=paper==='Letter'?40:43
   function format(input){
     const rows=Array.isArray(input)?input:input?.groups
     const record=r=>r!==null&&typeof r==='object'&&!Array.isArray(r)
@@ -51,19 +52,19 @@ export function processData(api,input){
     let remaining=0
     for(const [index,row] of data.entries()){
       const height=Math.max(1,...row.map((v,i)=>Math.ceil(v.length/widths[i])))
-      if(height>43)throw RangeError('Row '+(index+1)+' exceeds one page')
+      if(height>capacity)throw RangeError('Row '+(index+1)+' exceeds one page')
       if(height>remaining){
         while(remaining>0){lines.push(' ');remaining--}
         lines.push(...headers)
-        remaining=43
+        remaining=capacity
       }
       for(let j=0;j<height;j++)lines.push(line(row.map((v,i)=>v.slice(j*widths[i],(j+1)*widths[i]))))
       remaining-=height
-      if(lines.length>46000)throw RangeError('Report exceeds 1000 pages')
+      if(lines.length>1000*(capacity+3))throw RangeError('Report exceeds 1000 pages')
     }
     return lines
   }
-  if(input?.sections===undefined)return api.write(format(input).join('\n'))
+  if(input?.sections===undefined)return api.write(format(input).join('\n'),false,paper)
   if(!Array.isArray(input.sections)||!input.sections.length||input.sections.length>1000)
     throw RangeError('Expected 1 to 1000 sections')
   const result=[]
@@ -75,5 +76,5 @@ export function processData(api,input){
     if(total>1048577)throw RangeError('Report exceeds 1 MiB')
     result.push(text)
   }
-  return api.write(result.join('\n'),true)
+  return api.write(result.join('\n'),true,paper)
 }
